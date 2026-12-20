@@ -4,7 +4,11 @@ After=network.target
 
 [Service]
 Type=simple
-ExecStart=/home/ubuntu/.local/bin/labgrid-exporter -c 192.168.13.221:20408 /home/ubuntu/src/bolty-rs/tools/hil/labgrid-exporter.yaml
+# The one coordinator (conwrt-bench docs/labgrid-coordination.md; this repository's AGENTS.md
+# "bench map"): 192.168.13.208:20408. The 192.168.13.221:20408 this dialed until 2026-12-20
+# is a retired coordinator that refuses connections, so the rig's places were on no live
+# coordinator. A unit file is read when the exporter (re)starts: the bench owner's step.
+ExecStart=/home/ubuntu/.local/bin/labgrid-exporter -c 192.168.13.208:20408 /home/ubuntu/src/bolty-rs/tools/hil/labgrid-exporter.yaml
 Restart=on-failure
 RestartSec=5
 User=ubuntu
