@@ -32,7 +32,7 @@ embedded-alloc = "0.5"
 embedded-hal = "1.0"
 # Same fork/rev ccid-firmware-rs pins (F469 support); features kept minimal
 # (no usb_fs/framebuffer — bolty has no USB/display role yet).
-stm32f4xx-hal = { git = "https://github.com/Amperstrand/stm32f4xx-hal", rev = "05d999d600d457f99aeb23ff93275d2c8f998908", features = ["stm32f469"] }
+stm32f4xx-hal = { git = "https://github.com/Amperstrand/stm32f4xx-hal", rev = "fc4c83eeaa244883e403360c8761a23286d46c4b", features = ["stm32f469"] }
 pn532-transport = { path = "../../crates/pn532-transport", optional = true }
 bolty-pn532 = { path = "../../crates/bolty-pn532", optional = true }
 # Same version spec as pn532-transport's pin — one crate instance.
