@@ -51,7 +51,7 @@ jobs:
           # uses fchmodat(AT_FDCWD) while the vendored libc lacks AT_FDCWD
           # for *-espidf — -Z build-std dies E0425 (bytecodealliance/
           # rustix#1652, open; blocked on the rust std↔libc sync gap).
-          espup install -v 1.98.1.0 -c 14.2.0_20260121
+          espup install -v 1.100.0.0 -c 14.2.0_20260121
           . ${HOME}/export-esp.sh
       - name: Build firmware (board-m5stick, wifi+rest+ota)
         run: |
