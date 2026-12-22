@@ -727,8 +727,17 @@ See docs/lessons-learned.md — append-only engineering log: rig facts (M5Stick 
 
 **Amperstrand member repos** (verify membership: `gh api user/orgs`):
 agents MAY merge a PR when BOTH hold:
-1. review addressed — codex review clean, or every finding explicitly
-   addressed in-thread by the lane (fix pushed or reasoned dismissal);
+1. review addressed — **Codex review is on demand (owner decision,
+   2026-12-21): automatic review is off across the org.** Request one
+   with `@codex review` for a change that warrants it — crypto and key
+   handling, parsers of untrusted input, the build or CI that judges the
+   work, a dependency change with such a surface, anything a lane is
+   unsure about — and then it is clean, or every finding is explicitly
+   addressed in-thread by the lane (fix pushed or reasoned dismissal).
+   For the rest (docs, evidence pages, lockfile-only refreshes, pins
+   moved within policy) the lane's own review of the full diff is the
+   review: say so in the merge comment. A review that failed to run
+   (the account's quota) is not a finding — read its status line;
 2. hardware-proven — the change has been demonstrated working on the
    bench where applicable. Docs/CI-only/test-infra changes have no
    hardware surface: CI green + review addressed suffices (note the
