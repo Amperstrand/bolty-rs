@@ -758,7 +758,7 @@ control endpoint — not a USB-level device loss.
 
 | Class | Symptom | Recovery |
 |---|---|---|
-| Shallow (2026-10-19) | NO_DEVICE under pcscd; control ep alive; no kernel disconnect | close all client sessions → `systemctl restart pcscd` → reconnect. **Proven: reader fully functional hours later, no replug.** |
+| Shallow (2026-10-19) | NO_DEVICE under pcscd; control ep alive; no kernel disconnect | close all client sessions → `systemctl restart pcscd` → reconnect. **Observed: fully functional again by the ~14:35 probe, ~1.5 h after the wedge, no replug — with no intervention recorded in between (the 12:47 restart predates the 13:10:56 wedge), the restart rung itself was not exercised after this failure.** |
 | Deep (#101) | bulk pipe hung through pcscd restart attempts | **physical power removal only** (replug; the AGENTS "what does NOT work" list applies — pcscd restart, unbind/bind, SCARD_UNPOWER_CARD do not cut VBUS on this reader) |
 
 **Recovery ladder** (escalate in order; stop at the first pass):
