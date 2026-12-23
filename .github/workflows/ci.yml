@@ -7,7 +7,7 @@ on:
 jobs:
   ci:
     name: CI (fmt + clippy + host tests)
-    uses: Amperstrand/.github/.github/workflows/rust-embedded.yml@8d90f5a460690e0aae8fe756e3e3a38e10e18ba7
+    uses: Amperstrand/.github/.github/workflows/rust-embedded.yml@2dddd3cb8dd68a48e2f1bba25ef4e0404bbf1502
     with:
       # Host clippy must exclude the firmware crate (dead-code by design on host)
       clippy-flags: "--workspace --exclude bolty-esp32"
@@ -15,3 +15,8 @@ jobs:
       apt-packages: "libpcsclite-dev"
       test-flags: "--workspace --exclude bolty-esp32"
       # clippy-target is empty (default) → host clippy only
+      # The gates the BSP grew (2026-12-23), through the org workflow: machete is
+      # clean on this tree (four dead dependencies removed, two kept-on-purpose
+      # ignored with their reason); deny stays in deny.yml, with chrono's
+      # unmaintained advisory ignored with its reason.
+      unused-deps: true
