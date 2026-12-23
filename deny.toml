@@ -7,6 +7,11 @@ ignore = [
     # the old "no fix available, accepted risk" entry no longer applies.
     "RUSTSEC-2026-0110",  # bare-metal unmaintained — embedded ecosystem standard
     "RUSTSEC-2026-0173",  # proc-macro-error2 unmaintained — transitive dep
+    # (2026-12-23) chrono is unmaintained — a build-time transitive of the
+    # ESP-IDF stack (esp-idf-sys -> build-time -> chrono 0.4.46), nothing this
+    # tree names or pins; no fixed version exists. Drops out with the next
+    # ESP-IDF wave, if the stack moves off build-time.
+    "RUSTSEC-2026-0543",
     # (2026-10-24) RUSTSEC-2026-0387 ignore REMOVED: ntag424 re-pinned
     # (Amperstrand/ntag424#13, originality feature-gate) — p224 and
     # crypto-bigint left the dependency graph entirely; no P-224 code

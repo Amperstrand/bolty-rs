@@ -284,7 +284,6 @@ dependencies = [
  "esp-idf-svc",
  "esp-idf-sys",
  "heapless 0.9.4",
- "iso14443",
  "log",
  "mfrc522-pcd",
  "mipidsi",
@@ -298,7 +297,6 @@ dependencies = [
  "embedded-hal 1.0.0",
  "iso14443",
  "iso14443-session",
- "log",
  "mfrc522",
  "mfrc522-pcd",
  "ntag424",
@@ -319,7 +317,6 @@ name = "bolty-pn532"
 version = "0.1.0"
 dependencies = [
  "embedded-hal 1.0.0",
- "log",
  "ntag424",
  "pn532-transport",
 ]
@@ -344,7 +341,6 @@ dependencies = [
 name = "bolty-stm32"
 version = "0.1.0"
 dependencies = [
- "bolty-core",
  "bolty-mfrc522",
  "bolty-ntag",
  "bolty-pn532",
@@ -485,9 +481,9 @@ checksum = "613afe47fcd5fac7ccf1db93babcb082c5994d996f20b8b159f2ad1658eb5724"
 
 [[package]]
 name = "chrono"
-version = "0.4.44"
+version = "0.4.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c673075a2e0e5f4a1dde27ce9dee1ea4558c7ffe648f576438a20ca1d2acc4b0"
+checksum = "5431821880927e54cba8ee9780c01a498b96e7ae3e8fc9916bdd85c073c1e8cb"
 dependencies = [
  "iana-time-zone",
  "num-traits",

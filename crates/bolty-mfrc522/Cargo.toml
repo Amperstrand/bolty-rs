@@ -18,7 +18,6 @@ iso14443 = { workspace = true }
 iso14443-session = { path = "../iso14443-session" }
 mfrc522 = { workspace = true }
 embedded-hal = "=1.0.0"
-log = "=0.4.29"
 
 [features]
 default = ["std"]
