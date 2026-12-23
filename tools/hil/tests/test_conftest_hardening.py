@@ -12,6 +12,8 @@ regression tests:
 """
 
 import importlib.util
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -313,3 +315,104 @@ def test_b33_skip_reason_points_at_restore():
     reason = conftest._wedge_skip_reason("cfg")
     assert reason is not None and "--restore" in reason and "B33" in reason
     assert conftest._wedge_skip_reason("ok") is None
+
+
+# ── a2c #154 / #171 (476ac34): the proofs the fixes landed without ──
+# The batch fixed both from review findings and proved them on the bench's
+# host; neither had a test that would fail if the fix were undone.
+
+
+def _load_conftest_with_tollgate_stub(tmp_path, monkeypatch, hardware):
+    """The conftest loaded against a tollgate_lab stub that is first on
+    sys.path: the bench-lock API is there, and the `.hardware` submodule is
+    there or not. The host's own tollgate_lab, and whatever an earlier test
+    imported, are set aside for the load and put back after it."""
+    pkg = tmp_path / "stub" / "tollgate_lab"
+    pkg.mkdir(parents=True)
+    (pkg / "__init__.py").write_text(
+        "class BenchLockHeldError(Exception):\n"
+        "    pass\n"
+        "\n"
+        "\n"
+        "def acquire_bench_lock(*args, **kwargs):\n"
+        "    raise RuntimeError('stub: a test never gets this far')\n"
+    )
+    if hardware:
+        (pkg / "hardware.py").write_text(
+            "class PcscdDomainHeldError(Exception):\n"
+            "    pass\n"
+            "\n"
+            "\n"
+            "def acquire_pcscd_disturbance(*args, **kwargs):\n"
+            "    raise RuntimeError('stub: a test never gets this far')\n"
+            "\n"
+            "\n"
+            "def acquire_pcscd_reader(*args, **kwargs):\n"
+            "    raise RuntimeError('stub: a test never gets this far')\n"
+        )
+    monkeypatch.syspath_prepend(str(tmp_path / "stub"))
+    for name in [n for n in sys.modules
+                 if n == "tollgate_lab" or n.startswith("tollgate_lab.")]:
+        monkeypatch.delitem(sys.modules, name)
+    return _load_conftest()
+
+
+def test_a2c_171_missing_hardware_submodule_keeps_the_bench_lock(tmp_path, monkeypatch):
+    # An installed-but-older tollgate_lab: the bench-lock API is there, the
+    # .hardware submodule is not. One `except ImportError` over both imports
+    # used to clear the bench lock with the submodule, and every hardware
+    # test quietly degraded to place/flock-only (the #199 collision class).
+    conftest = _load_conftest_with_tollgate_stub(tmp_path, monkeypatch, hardware=False)
+
+    assert conftest._BENCH_LOCK_AVAILABLE is True
+    assert conftest.acquire_bench_lock is not None
+    assert conftest._PCSCD_DOMAIN_AVAILABLE is False
+    assert conftest.acquire_pcscd_disturbance is None
+
+
+def test_a2c_171_a_tollgate_lab_with_hardware_keeps_both(tmp_path, monkeypatch):
+    # The control for the test above: this is what a full package gives, so
+    # the stub is what the other test imported.
+    conftest = _load_conftest_with_tollgate_stub(tmp_path, monkeypatch, hardware=True)
+
+    assert conftest._BENCH_LOCK_AVAILABLE is True
+    assert conftest._PCSCD_DOMAIN_AVAILABLE is True
+
+
+def test_a2c_154_sessionfinish_survives_a_stalled_cancel_and_writes_the_ledger(
+        tmp_path, monkeypatch, capsys):
+    # A reservation's cancel that times out (a stalled coordinator) used to
+    # escape sessionfinish and turn a finished run into a teardown failure
+    # BEFORE the ledger was written. It is logged, and the ledger still lands.
+    conftest = _load_conftest()
+    monkeypatch.setattr(conftest, "RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(conftest, "LEDGER_PATH", tmp_path / "history.jsonl")
+
+    calls = []
+
+    def stalled(argv, **kwargs):
+        calls.append(list(argv))
+        raise subprocess.TimeoutExpired(cmd="labgrid-client", timeout=30)
+
+    monkeypatch.setattr(conftest.subprocess, "run", stalled)
+
+    class FakeConfig:
+        def getoption(self, name, default=None):
+            raise ValueError(f"no option {name}")  # no --alluredir: the stamp is a no-op
+
+    class FakeSession:
+        config = FakeConfig()
+
+        def __init__(self):
+            self.stash = {conftest.LG_RESERVE_TOKEN_KEY: "demotoken-deadbeefcafe"}
+            self.hil_results = {}
+
+    session = FakeSession()
+    conftest.pytest_sessionfinish(session, 0)  # must not raise
+
+    assert len(calls) == 1
+    assert calls[0][:2] == ["labgrid-client", "-x"]
+    assert calls[0][-2:] == ["cancel-reservation", "demotoken-deadbeefcafe"]
+    assert "reservation cancel best-effort failed" in capsys.readouterr().err
+    lines = (tmp_path / "history.jsonl").read_text().splitlines()
+    assert [json.loads(line)["exit"] for line in lines] == [0]
